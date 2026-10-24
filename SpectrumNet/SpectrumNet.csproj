@@ -22,13 +22,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="SDL3-CS" Version="3.4.16" />
+    <PackageReference Include="SDL3-CS" Version="3.4.18.1" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\libraries\EightBitNet\EightBit\EightBit.csproj" />
     <ProjectReference Include="..\libraries\EightBitNet\Gaming\Gaming.csproj" />
-    <ProjectReference Include="..\libraries\EightBitNet\Z80\Z80.csproj" />
+    <ProjectReference Include="..\libraries\EightBitNet\Z80\Zilog.csproj" />
   </ItemGroup>
 
 </Project>

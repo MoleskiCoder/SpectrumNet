@@ -10,6 +10,8 @@
         {
             this._sound = new SealedBuzzer(configuration.Timings, 44100);
             this._ula = new SealedUla(this);
+            this.RaisedPOWER += this.Board_RaisedPOWER;
+            this.LoweringPOWER += this.Board_LoweringPOWER;
         }
 
         public AbstractUla<uint, byte> ULA => this._ula;
@@ -24,18 +26,16 @@
             this.ULA.Proceed += this.ULA_Proceed;
         }
 
-        public override void RaisePOWER()
+        private void Board_RaisedPOWER(object? sender, EventArgs e)
         {
-            base.RaisePOWER();
-            this._sound.RaisePOWER();
-            this._ula.RaisePOWER();
+            this.Sound.RaisePOWER();
+            this.ULA.RaisePOWER();
         }
 
-        public override void LowerPOWER()
+        private void Board_LoweringPOWER(object? sender, EventArgs e)
         {
-            this._ula.LowerPOWER();
-            this._sound.LowerPOWER();
-            base.LowerPOWER();
+            this.ULA.LowerPOWER();
+            this.Sound.LowerPOWER();
         }
 
         private void ULA_Proceed(object? sender, EventArgs e) => this.RunCycle();

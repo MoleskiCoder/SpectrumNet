@@ -7,7 +7,7 @@ namespace SpectrumNet
         private readonly string _path = path;
         private byte _border = 0xff;
 
-        private void LoadRegisters(Z80.Z80 cpu)
+        private void LoadRegisters(Zilog.Z80 cpu)
         {
             this.ResetPosition();
 

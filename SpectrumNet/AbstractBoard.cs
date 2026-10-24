@@ -6,8 +6,8 @@
     {
         private readonly EightBit.ILogger _logger;
 
-        protected readonly Z80.Labels _labels;
-        protected readonly Z80.Disassembler? _disassembler;
+        protected readonly Zilog.Labels _labels;
+        protected readonly Zilog.Disassembler? _disassembler;
         protected bool Disassembling => this._logger.Debugging;
 
         protected readonly EightBit.MemoryMapping _romMapping;
@@ -23,11 +23,11 @@
         protected AbstractBoard(EightBit.ILogger logger, Configuration configuration)
         {
             this._logger = logger;
-            this._labels = new Z80.Labels(logger);
+            this._labels = new Zilog.Labels(logger);
             this.Settings = configuration;
 
-            this.CPU = new Z80.Z80(this, this.Ports);
-            this._disassembler = new Z80.Disassembler(this, this._labels);
+            this.CPU = new Zilog.Z80(this, this.Ports);
+            this._disassembler = new Zilog.Disassembler(this, this._labels);
 
             this._romMapping = new(this.ROM, 0x0000, 0xffff, EightBit.AccessLevel.ReadOnly);
             this._vramMapping = new(this.VRAM, 0x4000, 0xffff, EightBit.AccessLevel.ReadWrite);
@@ -38,7 +38,7 @@
 
         public ITimings Timings => this.Settings.Timings;
 
-        public Z80.Z80 CPU { get; }
+        public Zilog.Z80 CPU { get; }
 
         public EightBit.InputOutput Ports { get; } = new EightBit.InputOutput();
 
@@ -115,7 +115,7 @@
         private void CPU_ExecutingInstruction(object? sender, System.EventArgs e)
         {
             Debug.Assert(this._disassembler is not null, "Disassembler has not been initialized.");
-            var state = Z80.Disassembler.State(this.CPU);
+            var state = Zilog.Disassembler.State(this.CPU);
             var disassembly = this._disassembler.Disassemble(this.CPU);
             System.Console.WriteLine($"{state} {disassembly}");
         }

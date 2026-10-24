@@ -6,7 +6,7 @@
         private readonly EightBit.ILogger _logger;
         private readonly SealedBoard _board;
         private SealedUla ULA => this._board.ULA as SealedUla ?? throw new InvalidOperationException("ULA is not a SealedUla.");
-        private Z80.Z80 CPU => this._board.CPU;
+        private Zilog.Z80 CPU => this._board.CPU;
 
         private bool _frameFinished;
         private long _frameTicks;

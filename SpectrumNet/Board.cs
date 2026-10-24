@@ -116,9 +116,9 @@
             }
 
             if (success)
-                this.CPU.SetBit(Z80.StatusBits.CF);
+                this.CPU.SetBit(Zilog.StatusBits.CF);
             else
-                this.CPU.ClearBit(Z80.StatusBits.CF);
+                this.CPU.ClearBit(Zilog.StatusBits.CF);
 
             // Emulate LD-BYTES' RET back to its caller
             this.CPU.Return();

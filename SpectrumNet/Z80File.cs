@@ -73,7 +73,7 @@
             board.ULA.SetBorder(this.Border);
         }
 
-        private void LoadRegisters(Z80.Z80 cpu)
+        private void LoadRegisters(Zilog.Z80 cpu)
         {
             Debug.Assert(cpu is not null);
 

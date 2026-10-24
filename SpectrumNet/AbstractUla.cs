@@ -17,7 +17,7 @@
 
         private readonly Bus _bus;
         private readonly ITimings _timings;
-        private readonly Z80.Z80 _cpu;
+        private readonly Zilog.Z80 _cpu;
         private readonly InputOutput _ports;
         private readonly Ram _vram;
         private readonly AbstractBuzzer _buzzer;
@@ -62,7 +62,7 @@
 
         public event EventHandler<EventArgs>? Proceed;
 
-        protected AbstractUla(EightBit.Bus bus, ITimings timings, Z80.Z80 cpu, InputOutput ports, Ram vram, AbstractBuzzer buzzer)
+        protected AbstractUla(EightBit.Bus bus, ITimings timings, Zilog.Z80 cpu, InputOutput ports, Ram vram, AbstractBuzzer buzzer)
         {
             this._bus = bus ?? throw new ArgumentNullException(nameof(bus));
             this._timings = timings ?? throw new ArgumentNullException(nameof(timings));

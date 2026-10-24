@@ -8,8 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="MSTest" Version="4.4.0" />
-    <PackageReference Include="SDL3-CS" Version="3.4.16" />
+    <PackageReference Include="MSTest" Version="4.5.1" />
+    <PackageReference Include="SDL3-CS" Version="3.4.18.1" />
   </ItemGroup>
 
   <ItemGroup>

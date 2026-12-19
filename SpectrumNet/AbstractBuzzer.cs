@@ -14,6 +14,13 @@
 
         private int _lastSample;    // position in buffer
 
+        private float _filterState;
+        private readonly float _filterAlpha;
+
+        private double _lastCyclePosition; // exact fractional sample position
+        private double _sampleAccumulator; // accumulated level * time for current sample
+        private int _currentSample;        // integer index into _buffer
+
         protected float _lastLevel;
 
         protected float SampleLength => (float)this._audioFrequency / this._timings.CpuClockRate;
@@ -25,6 +32,12 @@
             this._timings = timings;
             this._audioFrequency = audioFrequency;
             this._lastLevel = this.LowLevel;
+
+            const float cutoffHz = 5000.0f;
+            var dt = 1.0f / this._audioFrequency;
+            var rc = 1.0f / (2.0f * MathF.PI * cutoffHz);
+            this._filterAlpha = dt / (rc + dt);
+
             this._buffer = new float[this.SamplesPerFrame];
             this.RaisedPOWER += this.AbstractBuzzer_RaisedPOWER;
             this.LoweringPOWER += this.AbstractBuzzer_LoweringPOWER;
@@ -57,21 +70,63 @@
         public void Buzz(PinLevel state, int cycle)
         {
             var level = state.Raised() ? HighLevel : LowLevel;
-            this.Buzz(level, Sample(cycle));
+            var targetPosition = cycle * (double)this.SampleLength;
+            this.AdvanceTo(targetPosition, this._lastLevel);
+            this._lastLevel = level;
         }
 
         public void EndFrame()
         {
-            this.FillBuffer(this._lastSample, this._buffer.Length, this._lastLevel);
+            this.AdvanceTo(this._buffer.Length, this._lastLevel);
+            this.ApplyLowPassFilter();
             this.PlayBuffer();
-            this._lastSample = 0;
+
+            this._lastCyclePosition = 0.0;
+            this._sampleAccumulator = 0.0;
+            this._currentSample = 0;
         }
 
-        private void Buzz(float value, int sample)
+        private void AdvanceTo(double targetPosition, float level)
         {
-            this.FillBuffer(this._lastSample, sample, this._lastLevel);
-            this._lastSample = sample;
-            this._lastLevel = value;
+            if (targetPosition > this._buffer.Length)
+                targetPosition = this._buffer.Length;
+
+            if (targetPosition <= this._lastCyclePosition)
+                return;
+
+            while (this._currentSample < this._buffer.Length)
+            {
+                double sampleEnd = this._currentSample + 1.0;
+
+                if (targetPosition <= sampleEnd)
+                {
+                    // Transition happens inside this sample
+                    this._sampleAccumulator += level * (targetPosition - this._lastCyclePosition);
+                    this._lastCyclePosition = targetPosition;
+                    break;
+                }
+                else
+                {
+                    // Fill the remainder of this sample and commit it
+                    this._sampleAccumulator += level * (sampleEnd - this._lastCyclePosition);
+                    this._buffer[this._currentSample] = (float)this._sampleAccumulator;
+                    this._sampleAccumulator = 0.0;
+                    this._lastCyclePosition = sampleEnd;
+                    this._currentSample++;
+                }
+            }
+        }
+
+        private void ApplyLowPassFilter()
+        {
+            var state = this._filterState;
+            var alpha = this._filterAlpha;
+            for (int i = 0; i < this._buffer.Length; i++)
+            {
+                state += alpha * (this._buffer[i] - state);
+                this._buffer[i] = state;
+            }
+            this._filterState = state;
         }
 
         private void FillBuffer(int from, int to, float value)

@@ -58,10 +58,12 @@
 
         public void InsertTape(string path)
         {
+            this.Logger.Inform($"Inserting tape: {path}");
             var tape = TapeFile.Create(path);
             tape.Read();
             if (this._tape is null)
             {
+                this.Logger.Debug("Adding tape trap");
                 this.CPU.ExecutingInstruction += this.CPU_CheckTapeTrap;
             }
 
@@ -72,6 +74,7 @@
         {
             if (this._tape is not null)
             {
+                this.Logger.Debug("Removing tape trap");
                 this.CPU.ExecutingInstruction -= this.CPU_CheckTapeTrap;
             }
 
@@ -92,6 +95,8 @@
 
         private void LoadTapeBlock()
         {
+            this.Logger.Inform("Loading tape block...");
+
             Debug.Assert(this._tape is not null, "No tape has been inserted.");
 
             // LD-BYTES entry conditions:
@@ -116,9 +121,15 @@
             }
 
             if (success)
+            {
+                this.Logger.Inform("Tape block loaded successfully.");
                 this.CPU.SetBit(Zilog.StatusBits.CF);
+            }
             else
+            {
+                this.Logger.Warn("Failed to load tape block.");
                 this.CPU.ClearBit(Zilog.StatusBits.CF);
+            }
 
             // Emulate LD-BYTES' RET back to its caller
             this.CPU.Return();

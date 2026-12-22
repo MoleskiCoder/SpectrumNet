@@ -34,6 +34,8 @@
             this._wramMapping = new(this.WRAM, 0x8000, 0xffff, EightBit.AccessLevel.ReadWrite);
         }
 
+        protected EightBit.ILogger Logger => this._logger;
+
         protected Configuration Settings { get; }
 
         public ITimings Timings => this.Settings.Timings;
@@ -117,7 +119,10 @@
             Debug.Assert(this._disassembler is not null, "Disassembler has not been initialized.");
             var state = Zilog.Disassembler.State(this.CPU);
             var disassembly = this._disassembler.Disassemble(this.CPU);
+            //var label = this._disassembler.BuildLabel(this.CPU.PC.Joined);
+            //var expandedLabel = string.IsNullOrEmpty(label) ? string.Empty : $"{label}: ";
             System.Console.WriteLine($"{state} {disassembly}");
+            //System.Console.WriteLine($"{state} {expandedLabel}{disassembly}");
         }
 
         protected void RunCycle()

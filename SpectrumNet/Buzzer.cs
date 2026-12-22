@@ -41,15 +41,7 @@
         protected override void PlayBuffer()
         {
             var count = this._buffer.Length * sizeof(float);
-            var maxQueuedBytes = count * 4; // allow ~3–4 frames of jitter/buffering
-
-            var remaining = SDL.GetAudioStreamAvailable(this._stream);
-            if (remaining > maxQueuedBytes)
-            {
-                SDL.LogWarn(SDL.LogCategory.Audio, $"Clearing {remaining} bytes of left over audio data");
-                SDL.ClearAudioStream(this._stream);
-            }
-
+            this.Clear(count * 4);   // Avoid audio "drift", with a 4 buffer leeway
             var bytes = MemoryMarshal.Cast<float, byte>(this._buffer);
             var success = SDL.PutAudioStreamData(this._stream, bytes, count);
             Wrapper.MaybeThrowException(success, "Unable to put audio data");
@@ -61,11 +53,11 @@
             Wrapper.MaybeThrowException(success, "Unable to flush audio data");
         }
 
-        protected override void Clear()
+        protected override void Clear(int threshold = 0)
         {
             var remaining = SDL.GetAudioStreamAvailable(this._stream);
             Wrapper.MaybeThrowException(remaining != -1, "Unable to find how many audio stream bytes are available");
-            if (remaining > 0)
+            if (remaining > threshold)
             {
                 SDL.LogWarn(SDL.LogCategory.Audio, $"Clearing {remaining} bytes of left over audio data");
                 var success = SDL.ClearAudioStream(this._stream);

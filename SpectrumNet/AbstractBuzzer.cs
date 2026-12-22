@@ -12,7 +12,7 @@
 
         protected readonly float[] _buffer;
 
-        private int _lastSample;    // position in buffer
+        protected float _lastLevel;
 
         private float _filterState;
         private readonly float _filterAlpha;
@@ -20,8 +20,6 @@
         private double _lastCyclePosition; // exact fractional sample position
         private double _sampleAccumulator; // accumulated level * time for current sample
         private int _currentSample;        // integer index into _buffer
-
-        protected float _lastLevel;
 
         protected float SampleLength => (float)this._audioFrequency / this._timings.CpuClockRate;
 
@@ -61,7 +59,7 @@
 
         protected abstract void Flush();
 
-        protected abstract void Clear();
+        protected abstract void Clear(int threshold = 0);
 
         protected abstract void Stop();
 
@@ -128,14 +126,5 @@
             }
             this._filterState = state;
         }
-
-        private void FillBuffer(int from, int to, float value)
-        {
-            var samples = this._buffer.AsSpan();
-            var section = samples[from..to];
-            section.Fill(value);
-        }
-
-        private int Sample(int cycle) => (int)(cycle * this.SampleLength);
     }
 }
